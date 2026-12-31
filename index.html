@@ -101,9 +101,6 @@
   }
   .sound-toggle[aria-pressed="true"]{ background:var(--mustard); color:var(--ink); border-color:var(--line); }
   .sound-toggle:active{ transform:translate(1px,1px); }
-  .legend{ display:flex; flex-wrap:wrap; gap:6px 16px; margin:10px 2px 0; font-size:.9rem; }
-  .legend span{ display:inline-flex; align-items:center; gap:6px; }
-  .sw{ width:16px; height:16px; border:2px solid var(--line); border-radius:4px; display:inline-block; }
 
   /* D-pad */
   .padwrap{ display:flex; align-items:center; justify-content:center; gap:18px; margin-top:8px; }
@@ -488,9 +485,6 @@
         </div>
         <p class="padhint" id="padHint">十字ボタン（長押し可）、スワイプ、矢印／WASDで移動。大きなボタンが、その場でできることだよ。</p>
       </div>
-
-      <div class="legend" id="legend" aria-label="凡例"></div>
-
     </section>
   </div>
 
@@ -900,7 +894,6 @@
     steps: document.getElementById("hudSteps"),
     saveNote: document.getElementById("hudSave"),
     message: document.getElementById("message"),
-    legend: document.getElementById("legend"),
     padHint: document.getElementById("padHint")
   };
   function say(text){ els.message.textContent = text; }
@@ -911,20 +904,13 @@
       if (state.chests[i].x === x && state.chests[i].y === y) return state.chests[i];
     return null;
   }
-  function updateLegend(){
-    var items;
+  function updatePadHint(){
     if (flowMode === "title" || flowMode === "opening" ||
         flowMode === "ending" || flowMode === "credits" || !state.storyActive){
-      items = [["#d9a05b","Azu"],["#f3e8d2","こねこ"],["#d64533","肉球カーソル"],
-               ["#0f6a61","十字ボタンで選ぶ"],["#e3a008","大きなボタンでけってい"]];
       els.padHint.textContent = "十字ボタンで選んで、大きなボタン（または画面タップ／Enter）で進むよ。";
     } else {
-      items = storyLegendItems();
       els.padHint.textContent = "十字ボタン（長押し可）、スワイプ、矢印／WASDで移動。近くでできることは、右の大きなボタンに出るよ。";
     }
-    els.legend.innerHTML = items.map(function(it){
-      return '<span><i class="sw" style="background:' + it[0] + '"></i>' + it[1] + "</span>";
-    }).join("");
   }
   function updateHud(){
     if (typeof syncBgm === "function") syncBgm();
@@ -6600,24 +6586,6 @@
     els.saveNote.textContent =
       G.loop > 1 ? G.loop + "しゅうめ・自動保存中" : "自動保存中";
   }
-  function storyLegendItems(){
-    if (storyScene === "town")
-      return [["#d9a05b","Azu"],["#0f6a61","屋台"],["#e3a008","おひるね場所"],
-              ["#14655c","手作りポシェット"],["#33413d","入口（文字なし）"]];
-    if (storyScene === "ante" || storyScene === "boss")
-      return [["#d9a05b","Azu"],["#7fc4bd","ワープ装置"],["#a9743f","宝箱（焼きさかな）"],
-              ["#d64533",markTileNoun()],["#33413d","扉・出口"]];
-    if (state.theme === "ice")
-      return [["#d9a05b","Azu"],["#a8ddef","氷の床（滑る）"],["#f4fbff","雪の床（止まれる）"],
-              ["#d64533",markNoun()],["#a9743f","宝箱（雪の上）"],
-              ["#e3a008","敵（触れると戦闘）"],["#33413d","階段・奥への入口"]];
-    if (state.theme === "fire")
-      return [["#d9a05b","Azu"],["#e85d1a","マグマ（大ダメージ）"],["#8a3b1e","熱い床（少しずつHP減）"],
-              ["#c98a4b","橋（安全）"],["#d64533",markNoun()],["#a9743f","宝箱（安全な床）"],
-              ["#e3a008","敵（触れると戦闘）"],["#33413d","階段・奥への入口"]];
-    return [["#d9a05b","Azu"],["#d64533",markNoun()],["#7fc4bd","ワープ装置"],
-            ["#a9743f","宝箱"],["#e3a008","敵（触れると戦闘）"],["#33413d","階段・奥への入口"]];
-  }
 
   /* ---------- dungeon layout ---------- */
   function makeStoryEnemy(kind, x, y, id, idx){
@@ -7114,7 +7082,7 @@
     state.busy = false; state.over = false;
     canvas.setAttribute("aria-label", "ダンジョン" + dungeon + " B" + floor + "Fのマップ");
     markExplored();
-    updateLegend(); updateHud(); updateStoryActionBar();
+    updatePadHint(); updateHud(); updateStoryActionBar();
     if (message) say(message);
     saveStory();
     return true;
@@ -7277,7 +7245,7 @@
     state.chestPopups = [];
     state.busy = false; state.over = false;
     canvas.setAttribute("aria-label", "ボス部屋前の小部屋");
-    updateLegend(); updateHud(); updateStoryActionBar();
+    updatePadHint(); updateHud(); updateStoryActionBar();
     if (message) say(message);
     saveStory();
   }
@@ -7293,7 +7261,7 @@
     state.enemies = []; state.chests = []; state.chestPopups = [];
     state.busy = false; state.over = false;
     canvas.setAttribute("aria-label", storyCfg(G.dungeon).bossName + "のボス部屋");
-    updateLegend(); updateHud(); updateStoryActionBar();
+    updatePadHint(); updateHud(); updateStoryActionBar();
     if (message) say(message);
     saveStory();
     if (G.dungeon === 4 && G.boss4Defeated && !G.finalSceneSeen)
@@ -7608,7 +7576,7 @@
     TOWN.bubbleOverride = null;
     TOWN.zone = townZone();
     canvas.setAttribute("aria-label", "日本風の街。左から入って右へ進む");
-    updateLegend(); updateHud(); updateStoryActionBar();
+    updatePadHint(); updateHud(); updateStoryActionBar();
     if (message) say(message);
     saveStory();
   }
@@ -8967,7 +8935,7 @@
             ? "クリアずみだよ（" + info.clearCount + "回）。「せーぶでーたから」で次の周回へ行けるよ。"
             : "せーぶでーたがあるよ。十字ボタンで選んで、大きなボタンでけってい。")
         : "十字ボタンで選んで、大きなボタンでけってい。画面をタップしても選べるよ。");
-    updateLegend(); updateHud(); updateStoryActionBar();
+    updatePadHint(); updateHud(); updateStoryActionBar();
     scrollToStage();
   }
   function cancelTitleConfirm(){
@@ -9065,7 +9033,7 @@
                      token:Date.now() + Math.random() };
     flowLockUntil = performance.now() + 250;
     say("こねこが いなくなった･･･");
-    updateLegend(); updateHud(); updateStoryActionBar();
+    updatePadHint(); updateHud(); updateStoryActionBar();
     scrollToStage();
     scheduleOpening();
   }
@@ -9177,7 +9145,7 @@
                     startedAt:performance.now() - (elapsed || 0) };
     flowLockUntil = performance.now() + 300;
     say("おみやげ「もふもふの毛玉」と、さかな5匹を受け取った。Azuとこねこは街を歩いている。");
-    updateLegend(); updateHud(); updateStoryActionBar();
+    updatePadHint(); updateHud(); updateStoryActionBar();
     saveStory();
     scrollToStage();
   }
@@ -9192,7 +9160,7 @@
     endingState = { phase:"dance", startedAt:performance.now() };
     flowLockUntil = performance.now() + 300;
     say("みんな集まって、タタロチカを踊っている。");
-    updateLegend(); updateHud(); updateStoryActionBar();
+    updatePadHint(); updateHud(); updateStoryActionBar();
     scrollToStage();
   }
   function advanceEnding(){
@@ -9207,7 +9175,7 @@
     flowMode = "credits";
     endingState = null;
     say("エンドロール。大きなボタンを押すとタイトルへ戻るよ。");
-    updateLegend(); updateHud(); updateStoryActionBar();
+    updatePadHint(); updateHud(); updateStoryActionBar();
     scrollToStage();
   }
   function flowMove(dx, dy){
